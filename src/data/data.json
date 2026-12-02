@@ -1,0 +1,612 @@
+{
+  "wallets": [
+    {
+      "id": "wallet-cash",
+      "name": "Ví tiền mặt",
+      "type": "cash",
+      "openingBalance": 1800000,
+      "currency": "VND",
+      "color": "#059669",
+      "isHidden": false
+    },
+    {
+      "id": "wallet-vcb",
+      "name": "Vietcombank",
+      "type": "bank",
+      "openingBalance": 12500000,
+      "currency": "VND",
+      "color": "#0284C7",
+      "isHidden": false
+    },
+    {
+      "id": "wallet-momo",
+      "name": "Ví MoMo",
+      "type": "ewallet",
+      "openingBalance": 1450000,
+      "currency": "VND",
+      "color": "#DB2777",
+      "isHidden": false
+    },
+    {
+      "id": "wallet-savings",
+      "name": "Quỹ dự phòng",
+      "type": "savings",
+      "openingBalance": 25000000,
+      "currency": "VND",
+      "color": "#D97706",
+      "isHidden": false
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-inc-salary",
+      "name": "Lương chính",
+      "type": "income",
+      "color": "#059669",
+      "parentGroup": "Thu nhập cố định"
+    },
+    {
+      "id": "cat-inc-freelance",
+      "name": "Freelance & Thưởng",
+      "type": "income",
+      "color": "#0D9488",
+      "parentGroup": "Thu nhập bổ sung"
+    },
+    {
+      "id": "cat-inc-invest",
+      "name": "Lãi tiết kiệm & Hoàn tiền",
+      "type": "income",
+      "color": "#10B981",
+      "parentGroup": "Tài chính"
+    },
+    {
+      "id": "cat-exp-food",
+      "name": "Ăn uống & Cà phê",
+      "type": "expense",
+      "color": "#F59E0B",
+      "parentGroup": "Sinh hoạt hằng ngày"
+    },
+    {
+      "id": "cat-exp-housing",
+      "name": "Nhà ở & Điện nước",
+      "type": "expense",
+      "color": "#EF4444",
+      "parentGroup": "Chi phí cố định"
+    },
+    {
+      "id": "cat-exp-transport",
+      "name": "Đi lại & Gửi xe",
+      "type": "expense",
+      "color": "#3B82F6",
+      "parentGroup": "Di chuyển"
+    },
+    {
+      "id": "cat-exp-study",
+      "name": "Học tập & Sách",
+      "type": "expense",
+      "color": "#6366F1",
+      "parentGroup": "Phát triển bản thân"
+    },
+    {
+      "id": "cat-exp-shopping",
+      "name": "Mua sắm cá nhân",
+      "type": "expense",
+      "color": "#EC4899",
+      "parentGroup": "Nhu cầu cá nhân"
+    },
+    {
+      "id": "cat-exp-health",
+      "name": "Sức khỏe & Thể thao",
+      "type": "expense",
+      "color": "#14B8A6",
+      "parentGroup": "Chăm sóc bản thân"
+    },
+    {
+      "id": "cat-exp-entertainment",
+      "name": "Giải trí & Giao lưu",
+      "type": "expense",
+      "color": "#8B5CF6",
+      "parentGroup": "Đời sống tinh thần"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx-01",
+      "title": "Nhận lương tháng 12",
+      "type": "income",
+      "amount": 14500000,
+      "date": "2026-12-01",
+      "categoryId": "cat-inc-salary",
+      "walletId": "wallet-vcb",
+      "tag": "work",
+      "merchant": "Công ty Phần mềm Ánh Dương",
+      "note": "Lương cơ bản và phụ cấp ăn trưa tháng 12/2026",
+      "isRecurring": true
+    },
+    {
+      "id": "tx-02",
+      "title": "Thanh toán tiền thuê phòng trọ tháng 12",
+      "type": "expense",
+      "amount": 3800000,
+      "date": "2026-12-01",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-vcb",
+      "tag": "essential",
+      "merchant": "Chủ nhà KDC Thủ Đức",
+      "note": "Tiền phòng + phí giữ xe + vệ sinh tháng 12",
+      "isRecurring": true
+    },
+    {
+      "id": "tx-03",
+      "title": "Cà phê học nhóm đồ án Web",
+      "type": "expense",
+      "amount": 65000,
+      "date": "2026-12-02",
+      "categoryId": "cat-exp-food",
+      "walletId": "wallet-momo",
+      "tag": "personal",
+      "merchant": "Highlands Coffee",
+      "note": "Trà sen vàng và bánh mì que buổi sáng"
+    },
+    {
+      "id": "tx-04",
+      "title": "Đi chợ nấu ăn cả tuần",
+      "type": "expense",
+      "amount": 485000,
+      "date": "2026-12-02",
+      "categoryId": "cat-exp-food",
+      "walletId": "wallet-cash",
+      "tag": "essential",
+      "merchant": "Co.opmart Xa Lộ Hà Nội",
+      "note": "Thịt, cá, rau xanh, trứng và gia vị cho 5 ngày"
+    },
+    {
+      "id": "tx-05",
+      "title": "Chuyển tiền vào Quỹ dự phòng tháng 12",
+      "type": "transfer",
+      "amount": 3000000,
+      "date": "2026-12-02",
+      "categoryId": "cat-inc-invest",
+      "walletId": "wallet-vcb",
+      "toWalletId": "wallet-savings",
+      "tag": "personal",
+      "note": "Trích 20% thu nhập vào quỹ dự phòng khẩn cấp"
+    },
+    {
+      "id": "tx-06",
+      "title": "Đóng tiền điện và Internet tháng 11",
+      "type": "expense",
+      "amount": 640000,
+      "date": "2026-11-28",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-momo",
+      "tag": "essential",
+      "merchant": "EVN & VNPT",
+      "note": "Tiền điện 420k + gói Internet cáp quang 220k",
+      "isRecurring": true
+    },
+    {
+      "id": "tx-07",
+      "title": "Hoàn thành dự án landing page React",
+      "type": "income",
+      "amount": 3500000,
+      "date": "2026-11-26",
+      "categoryId": "cat-inc-freelance",
+      "walletId": "wallet-vcb",
+      "tag": "work",
+      "merchant": "Khách hàng Minh Tâm",
+      "receiptEmail": "thanhtoan@minhtam.vn",
+      "note": "Bàn giao source code + tối ưu SEO trang giới thiệu"
+    },
+    {
+      "id": "tx-08",
+      "title": "Mua bàn phím cơ phục vụ lập trình",
+      "type": "expense",
+      "amount": 1650000,
+      "date": "2026-11-24",
+      "categoryId": "cat-exp-shopping",
+      "walletId": "wallet-vcb",
+      "tag": "non-essential",
+      "merchant": "GearVN",
+      "note": "Chi tiêu đột xuất nâng cấp góc học tập tại nhà"
+    },
+    {
+      "id": "tx-09",
+      "title": "Đổ xăng xe máy và thay nhớt định kỳ",
+      "type": "expense",
+      "amount": 215000,
+      "date": "2026-11-22",
+      "categoryId": "cat-exp-transport",
+      "walletId": "wallet-cash",
+      "tag": "essential",
+      "merchant": "Petrolimex & Honda Head",
+      "note": "Xăng RON95 95k + nhớt chính hãng 120k"
+    },
+    {
+      "id": "tx-10",
+      "title": "Mua sách TypeScript & Thiết kế hệ thống",
+      "type": "expense",
+      "amount": 390000,
+      "date": "2026-11-20",
+      "categoryId": "cat-exp-study",
+      "walletId": "wallet-momo",
+      "tag": "work",
+      "merchant": "Fahasa Online",
+      "note": "2 cuốn sách chuyên ngành phục vụ đồ án tốt nghiệp"
+    },
+    {
+      "id": "tx-11",
+      "title": "Gia hạn thẻ tập gym 1 tháng",
+      "type": "expense",
+      "amount": 450000,
+      "date": "2026-11-18",
+      "categoryId": "cat-exp-health",
+      "walletId": "wallet-momo",
+      "tag": "personal",
+      "merchant": "CityGym Thủ Đức",
+      "note": "Gói tập buổi tối 3 buổi/tuần"
+    },
+    {
+      "id": "tx-12",
+      "title": "Ăn tối liên hoan nhóm học tập",
+      "type": "expense",
+      "amount": 320000,
+      "date": "2026-11-15",
+      "categoryId": "cat-exp-entertainment",
+      "walletId": "wallet-momo",
+      "tag": "non-essential",
+      "merchant": "Lẩu Gà Lá É",
+      "note": "Chia bill 4 người sau buổi thuyết trình môn học"
+    },
+    {
+      "id": "tx-13",
+      "title": "Cơm trưa văn phòng tuần 2 tháng 11",
+      "type": "expense",
+      "amount": 275000,
+      "date": "2026-11-14",
+      "categoryId": "cat-exp-food",
+      "walletId": "wallet-cash",
+      "tag": "essential",
+      "merchant": "Quán Cơm Tấm Ngon",
+      "note": "5 bữa trưa từ thứ Hai đến thứ Sáu"
+    },
+    {
+      "id": "tx-14",
+      "title": "Nạp thêm tiền vào ví MoMo từ Vietcombank",
+      "type": "transfer",
+      "amount": 1500000,
+      "date": "2026-11-10",
+      "categoryId": "cat-inc-invest",
+      "walletId": "wallet-vcb",
+      "toWalletId": "wallet-momo",
+      "tag": "personal",
+      "note": "Nạp tiền chi tiêu sinh hoạt và thanh toán hóa đơn"
+    },
+    {
+      "id": "tx-15",
+      "title": "Lương tháng 11",
+      "type": "income",
+      "amount": 14200000,
+      "date": "2026-11-01",
+      "categoryId": "cat-inc-salary",
+      "walletId": "wallet-vcb",
+      "tag": "work",
+      "merchant": "Công ty Phần mềm Ánh Dương",
+      "note": "Thu nhập chính thức tháng 11/2026",
+      "isRecurring": true
+    },
+    {
+      "id": "tx-16",
+      "title": "Tiền thuê phòng trọ tháng 11",
+      "type": "expense",
+      "amount": 3800000,
+      "date": "2026-11-01",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-vcb",
+      "tag": "essential",
+      "merchant": "Chủ nhà KDC Thủ Đức",
+      "note": "Tiền thuê phòng cố định hằng tháng",
+      "isRecurring": true
+    },
+    {
+      "id": "tx-17",
+      "title": "Lãi tiền gửi quỹ dự phòng tháng 10",
+      "type": "income",
+      "amount": 185000,
+      "date": "2026-10-30",
+      "categoryId": "cat-inc-invest",
+      "walletId": "wallet-savings",
+      "tag": "personal",
+      "merchant": "Ngân hàng số",
+      "note": "Tiền lãi tích lũy định kỳ cuối tháng 10"
+    },
+    {
+      "id": "tx-18",
+      "title": "Khám răng và lấy cao răng định kỳ",
+      "type": "expense",
+      "amount": 550000,
+      "date": "2026-10-25",
+      "categoryId": "cat-exp-health",
+      "walletId": "wallet-vcb",
+      "tag": "essential",
+      "merchant": "Nha khoa Kim",
+      "note": "Kiểm tra sức khỏe răng miệng 6 tháng/lần"
+    },
+    {
+      "id": "tx-19",
+      "title": "Vé xe Grab di chuyển những ngày mưa",
+      "type": "expense",
+      "amount": 280000,
+      "date": "2026-10-19",
+      "categoryId": "cat-exp-transport",
+      "walletId": "wallet-momo",
+      "tag": "essential",
+      "merchant": "GrabBike",
+      "note": "6 chuyến đi học và đi làm trong tuần mưa bão"
+    },
+    {
+      "id": "tx-20",
+      "title": "Đăng ký khóa học Tailwind & Accessibility",
+      "type": "expense",
+      "amount": 599000,
+      "date": "2026-10-12",
+      "categoryId": "cat-exp-study",
+      "walletId": "wallet-vcb",
+      "tag": "work",
+      "merchant": "Frontend Masters",
+      "note": "Nâng cao kỹ năng responsive và WCAG"
+    },
+    {
+      "id": "tx-21",
+      "title": "Lương tháng 10",
+      "type": "income",
+      "amount": 14000000,
+      "date": "2026-10-01",
+      "categoryId": "cat-inc-salary",
+      "walletId": "wallet-vcb",
+      "tag": "work",
+      "merchant": "Công ty Phần mềm Ánh Dương",
+      "note": "Thu nhập chính thức tháng 10/2026",
+      "isRecurring": true
+    },
+    {
+      "id": "tx-22",
+      "title": "Tiền phòng và điện nước tháng 10",
+      "type": "expense",
+      "amount": 4380000,
+      "date": "2026-10-02",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-vcb",
+      "tag": "essential",
+      "merchant": "Chủ nhà KDC Thủ Đức",
+      "note": "Tiền phòng 3.8M + điện nước Internet 580k"
+    },
+    {
+      "id": "tx-23",
+      "title": "Ăn uống và đi siêu thị tháng 10",
+      "type": "expense",
+      "amount": 2650000,
+      "date": "2026-10-15",
+      "categoryId": "cat-exp-food",
+      "walletId": "wallet-momo",
+      "tag": "essential",
+      "merchant": "WinMart & Quán ăn",
+      "note": "Tổng hợp chi phí thực phẩm nửa đầu tháng 10"
+    },
+    {
+      "id": "tx-24",
+      "title": "Lương tháng 9 và thưởng hiệu suất",
+      "type": "income",
+      "amount": 15200000,
+      "date": "2026-09-02",
+      "categoryId": "cat-inc-salary",
+      "walletId": "wallet-vcb",
+      "tag": "work",
+      "merchant": "Công ty Phần mềm Ánh Dương",
+      "note": "Bao gồm thưởng hoàn thành sprint quý 3"
+    },
+    {
+      "id": "tx-25",
+      "title": "Chi phí sinh hoạt cố định tháng 9",
+      "type": "expense",
+      "amount": 4320000,
+      "date": "2026-09-03",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-vcb",
+      "tag": "essential",
+      "merchant": "Chủ nhà & EVN",
+      "note": "Tiền phòng, điện, nước và phí dịch vụ"
+    },
+    {
+      "id": "tx-26",
+      "title": "Mua giày chạy bộ và áo thể thao",
+      "type": "expense",
+      "amount": 1290000,
+      "date": "2026-09-18",
+      "categoryId": "cat-exp-shopping",
+      "walletId": "wallet-momo",
+      "tag": "non-essential",
+      "merchant": "Decathlon",
+      "note": "Chuẩn bị chạy bộ cuối tuần tại công viên"
+    },
+    {
+      "id": "tx-27",
+      "title": "Thu nhập thiết kế giao diện Figma tháng 8",
+      "type": "income",
+      "amount": 13800000,
+      "date": "2026-08-05",
+      "categoryId": "cat-inc-salary",
+      "walletId": "wallet-vcb",
+      "tag": "work",
+      "merchant": "Công ty Phần mềm Ánh Dương",
+      "note": "Lương tháng 8/2026"
+    },
+    {
+      "id": "tx-28",
+      "title": "Sinh hoạt phí & học tập tháng 8",
+      "type": "expense",
+      "amount": 6950000,
+      "date": "2026-08-14",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-vcb",
+      "tag": "essential",
+      "merchant": "Tổng hợp tháng 8",
+      "note": "Tiền nhà, ăn uống, tài liệu học kỳ mới"
+    }
+  ],
+  "budgets": [
+    {
+      "id": "bud-food-12",
+      "categoryId": "cat-exp-food",
+      "month": "2026-12",
+      "limitAmount": 3000000,
+      "alertThreshold": 80
+    },
+    {
+      "id": "bud-housing-12",
+      "categoryId": "cat-exp-housing",
+      "month": "2026-12",
+      "limitAmount": 4600000,
+      "alertThreshold": 85
+    },
+    {
+      "id": "bud-transport-12",
+      "categoryId": "cat-exp-transport",
+      "month": "2026-12",
+      "limitAmount": 800000,
+      "alertThreshold": 75
+    },
+    {
+      "id": "bud-study-12",
+      "categoryId": "cat-exp-study",
+      "month": "2026-12",
+      "limitAmount": 1000000,
+      "alertThreshold": 80
+    },
+    {
+      "id": "bud-shopping-12",
+      "categoryId": "cat-exp-shopping",
+      "month": "2026-12",
+      "limitAmount": 1500000,
+      "alertThreshold": 70
+    },
+    {
+      "id": "bud-food-11",
+      "categoryId": "cat-exp-food",
+      "month": "2026-11",
+      "limitAmount": 3000000,
+      "alertThreshold": 80
+    },
+    {
+      "id": "bud-shopping-11",
+      "categoryId": "cat-exp-shopping",
+      "month": "2026-11",
+      "limitAmount": 1500000,
+      "alertThreshold": 75
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal-emergency",
+      "name": "Quỹ dự phòng 6 tháng sinh hoạt",
+      "targetAmount": 45000000,
+      "currentAmount": 28000000,
+      "targetDate": "2027-06-30",
+      "description": "Đảm bảo an toàn tài chính khi có biến cố hoặc chuyển việc.",
+      "contributions": [
+        {
+          "id": "gc-1",
+          "amount": 25000000,
+          "date": "2026-11-01",
+          "note": "Số dư tích lũy ban đầu"
+        },
+        {
+          "id": "gc-2",
+          "amount": 3000000,
+          "date": "2026-12-02",
+          "note": "Trích lương tháng 12"
+        }
+      ]
+    },
+    {
+      "id": "goal-laptop",
+      "name": "Nâng cấp Laptop lập trình mới",
+      "targetAmount": 24000000,
+      "currentAmount": 13500000,
+      "targetDate": "2027-03-15",
+      "description": "Phục vụ làm đồ án tốt nghiệp và công việc Frontend/Fullstack.",
+      "contributions": [
+        {
+          "id": "gc-3",
+          "amount": 10000000,
+          "date": "2026-10-15",
+          "note": "Tiết kiệm quý 3"
+        },
+        {
+          "id": "gc-4",
+          "amount": 3500000,
+          "date": "2026-11-26",
+          "note": "Từ dự án freelance landing page"
+        }
+      ]
+    },
+    {
+      "id": "goal-travel",
+      "name": "Chuyến du lịch Đà Lạt cùng bạn bè",
+      "targetAmount": 6000000,
+      "currentAmount": 4200000,
+      "targetDate": "2027-01-20",
+      "description": "Nghỉ ngơi sau khi bảo vệ đồ án môn Thiết kế Web.",
+      "contributions": [
+        {
+          "id": "gc-5",
+          "amount": 4200000,
+          "date": "2026-11-15",
+          "note": "Tích góp từ tiền thưởng và tiết kiệm cà phê"
+        }
+      ]
+    }
+  ],
+  "bills": [
+    {
+      "id": "bill-internet",
+      "title": "Cước Internet cáp quang VNPT",
+      "amount": 220000,
+      "dueDate": "2026-12-05",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-momo",
+      "isPaid": false,
+      "frequency": "monthly"
+    },
+    {
+      "id": "bill-electric",
+      "title": "Hóa đơn tiền điện tháng 12",
+      "amount": 410000,
+      "dueDate": "2026-12-10",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-vcb",
+      "isPaid": false,
+      "frequency": "monthly"
+    },
+    {
+      "id": "bill-gym",
+      "title": "Gia hạn thẻ tập CityGym",
+      "amount": 450000,
+      "dueDate": "2026-12-18",
+      "categoryId": "cat-exp-health",
+      "walletId": "wallet-momo",
+      "isPaid": false,
+      "frequency": "monthly"
+    },
+    {
+      "id": "bill-rent",
+      "title": "Tiền thuê phòng trọ tháng 12",
+      "amount": 3800000,
+      "dueDate": "2026-12-01",
+      "categoryId": "cat-exp-housing",
+      "walletId": "wallet-vcb",
+      "isPaid": true,
+      "frequency": "monthly"
+    }
+  ]
+}
