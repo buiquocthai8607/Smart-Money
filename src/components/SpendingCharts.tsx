@@ -93,12 +93,17 @@ export function SpendingCharts({
         </div>
 
         <div className="mt-2 overflow-x-auto">
-          <svg
-            viewBox="0 0 540 220"
-            role="img"
-            aria-label="Biểu đồ cột so sánh tổng thu và tổng chi các tháng gần đây"
-            className="h-56 w-full min-w-[360px]"
-          >
+          {monthlySeries.length === 0 ? (
+            <div className="mt-6 rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-600">
+              Chưa có dữ liệu thu chi để vẽ biểu đồ cột. Hãy bấm &ldquo;+ Thêm giao dịch&rdquo; để bắt đầu.
+            </div>
+          ) : (
+            <svg
+              viewBox="0 0 540 220"
+              role="img"
+              aria-label="Biểu đồ cột so sánh tổng thu và tổng chi các tháng gần đây"
+              className="h-56 w-full min-w-[360px]"
+            >
             <title>Biểu đồ thu chi theo tháng</title>
             {[0.25, 0.5, 0.75, 1].map((step) => {
               const y = 180 - step * 145;
@@ -187,7 +192,8 @@ export function SpendingCharts({
                 </g>
               );
             })}
-          </svg>
+            </svg>
+          )}
         </div>
       </div>
 

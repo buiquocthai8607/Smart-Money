@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import logoUrl from '../assets/smart-money-logo.svg';
 import avatarUrl from '../assets/user-avatar.svg';
+import { useAuth } from '../context/authContextDef';
 import { useFinance } from '../context/financeContextDef';
 
 interface HeaderProps {
@@ -13,10 +14,12 @@ const NAV_ITEMS = [
   { to: '/wallets', label: 'Ví tiền' },
   { to: '/budgets', label: 'Ngân sách & Mục tiêu' },
   { to: '/reports', label: 'Báo cáo' },
+  { to: '/profile', label: 'Hồ sơ' },
 ];
 
 export function Header({ onOpenNewTransaction }: HeaderProps) {
   const { pathname } = useLocation();
+  const { currentUser, logout } = useAuth();
   const { state, toggleHideBalances } = useFinance();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -63,7 +66,7 @@ export function Header({ onOpenNewTransaction }: HeaderProps) {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleHideBalances}
@@ -117,19 +120,35 @@ export function Header({ onOpenNewTransaction }: HeaderProps) {
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>Thêm giao dịch</span>
+            <span className="hidden sm:inline">Thêm giao dịch</span>
+            <span className="sm:hidden">Thêm</span>
           </button>
 
-          <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
-            <img
-              src={avatarUrl}
-              alt="Ảnh đại diện sinh viên MSSV 6651071068"
-              className="h-8 w-8 rounded-full border border-brand-200"
-            />
-            <span className="text-xs font-medium text-slate-700">
-              MSSV: 6651071068
-            </span>
-          </div>
+          {currentUser && (
+            <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-600"
+              >
+                <img
+                  src={avatarUrl}
+                  alt={`Ảnh đại diện của ${currentUser.fullName}`}
+                  className="h-8 w-8 rounded-full border border-brand-200"
+                />
+                <span className="max-w-[9rem] truncate text-xs font-semibold text-slate-800">
+                  {currentUser.fullName}
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                aria-label="Đăng xuất tài khoản"
+                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-800 focus:outline-none focus:ring-2 focus:ring-brand-600"
+              >
+                Đăng xuất
+              </button>
+            </div>
+          )}
 
           <button
             type="button"
@@ -179,6 +198,23 @@ export function Header({ onOpenNewTransaction }: HeaderProps) {
                 </Link>
               );
             })}
+            {currentUser && (
+              <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
+                <span className="truncate text-xs font-medium text-slate-600">
+                  {currentUser.fullName} ({currentUser.email})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    logout();
+                  }}
+                  className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800"
+                >
+                  Đăng xuất
+                </button>
+              </div>
+            )}
           </div>
         </nav>
       )}

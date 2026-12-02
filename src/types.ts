@@ -86,3 +86,25 @@ export interface FinanceSeedData {
 export interface FinanceState extends FinanceSeedData {
   hideBalances: boolean;
 }
+
+export interface UserAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  passwordHash: string;
+  createdAt: string;
+  isDemo?: boolean;
+}
+
+export interface PublicUser {
+  id: string;
+  fullName: string;
+  email: string;
+  createdAt: string;
+  isDemo?: boolean;
+}
+
+export interface AuthSession {
+  userId: string;
+  loggedInAt: string;
+}

@@ -23,6 +23,7 @@ export interface FinanceContextValue {
   toggleBillPaid: (billId: string) => void;
   toggleHideBalances: () => void;
   resetDemoData: () => void;
+  clearPersonalData: () => void;
 }
 
 export const FinanceContext = createContext<FinanceContextValue | undefined>(undefined);

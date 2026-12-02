@@ -1,72 +1,19 @@
 import { useCallback, useEffect, useMemo, useReducer, type ReactNode } from 'react';
-import seedJson from '../data/data.json';
+import {
+  createEmptyUserFinanceState,
+  createSampleUserFinanceState,
+  loadFinanceStateForUser,
+  saveFinanceStateForUser,
+} from '../authHelpers';
 import type {
   Budget,
   Category,
-  FinanceSeedData,
   FinanceState,
   SavingsGoal,
   Transaction,
   Wallet,
 } from '../types';
 import { FinanceContext, type FinanceContextValue } from './financeContextDef';
-
-const STORAGE_KEY = 'smart_money_6651071068_v1';
-
-const seedData = seedJson as FinanceSeedData;
-
-function getInitialState(): FinanceState {
-  const fallback: FinanceState = {
-    wallets: seedData.wallets,
-    categories: seedData.categories,
-    transactions: seedData.transactions,
-    budgets: seedData.budgets,
-    goals: seedData.goals,
-    bills: seedData.bills,
-    hideBalances: false,
-  };
-
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return fallback;
-    }
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      typeof parsed === 'object' &&
-      parsed !== null &&
-      'transactions' in parsed &&
-      'wallets' in parsed &&
-      'categories' in parsed &&
-      'budgets' in parsed &&
-      'goals' in parsed &&
-      'bills' in parsed
-    ) {
-      const candidate = parsed as Partial<FinanceState>;
-      if (
-        Array.isArray(candidate.transactions) &&
-        Array.isArray(candidate.wallets) &&
-        Array.isArray(candidate.categories) &&
-        Array.isArray(candidate.budgets) &&
-        Array.isArray(candidate.goals) &&
-        Array.isArray(candidate.bills)
-      ) {
-        return {
-          wallets: candidate.wallets,
-          categories: candidate.categories,
-          transactions: candidate.transactions,
-          budgets: candidate.budgets,
-          goals: candidate.goals,
-          bills: candidate.bills,
-          hideBalances: Boolean(candidate.hideBalances),
-        };
-      }
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 type FinanceAction =
   | { type: 'ADD_TRANSACTION'; payload: Transaction }
@@ -78,10 +25,14 @@ type FinanceAction =
   | { type: 'UPSERT_BUDGET'; payload: Budget }
   | { type: 'ADD_BUDGETS'; payload: Budget[] }
   | { type: 'ADD_GOAL'; payload: SavingsGoal }
-  | { type: 'CONTRIBUTE_GOAL'; payload: { goalId: string; amount: number; note: string; date: string } }
+  | {
+      type: 'CONTRIBUTE_GOAL';
+      payload: { goalId: string; amount: number; note: string; date: string };
+    }
   | { type: 'TOGGLE_BILL_PAID'; payload: string }
   | { type: 'TOGGLE_HIDE_BALANCES' }
-  | { type: 'RESET_DEMO_DATA' };
+  | { type: 'RESET_DEMO_DATA' }
+  | { type: 'CLEAR_PERSONAL_DATA' };
 
 function financeReducer(state: FinanceState, action: FinanceAction): FinanceState {
   switch (action.type) {
@@ -188,28 +139,27 @@ function financeReducer(state: FinanceState, action: FinanceAction): FinanceStat
         hideBalances: !state.hideBalances,
       };
     case 'RESET_DEMO_DATA':
-      return {
-        wallets: seedData.wallets,
-        categories: seedData.categories,
-        transactions: seedData.transactions,
-        budgets: seedData.budgets,
-        goals: seedData.goals,
-        bills: seedData.bills,
-        hideBalances: false,
-      };
+      return createSampleUserFinanceState();
+    case 'CLEAR_PERSONAL_DATA':
+      return createEmptyUserFinanceState();
   }
 }
 
-export function FinanceProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(financeReducer, undefined, getInitialState);
+interface FinanceProviderProps {
+  userId: string;
+  children: ReactNode;
+}
+
+export function FinanceProvider({ userId, children }: FinanceProviderProps) {
+  const [state, dispatch] = useReducer(
+    financeReducer,
+    userId,
+    loadFinanceStateForUser,
+  );
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors in restricted browsing modes
-    }
-  }, [state]);
+    saveFinanceStateForUser(userId, state);
+  }, [userId, state]);
 
   const addTransaction = useCallback((tx: Omit<Transaction, 'id'>): Transaction => {
     const created: Transaction = {
@@ -332,6 +282,10 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'RESET_DEMO_DATA' });
   }, []);
 
+  const clearPersonalData = useCallback((): void => {
+    dispatch({ type: 'CLEAR_PERSONAL_DATA' });
+  }, []);
+
   const value = useMemo<FinanceContextValue>(
     () => ({
       state,
@@ -348,6 +302,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       toggleBillPaid,
       toggleHideBalances,
       resetDemoData,
+      clearPersonalData,
     }),
     [
       state,
@@ -364,6 +319,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       toggleBillPaid,
       toggleHideBalances,
       resetDemoData,
+      clearPersonalData,
     ],
   );
 

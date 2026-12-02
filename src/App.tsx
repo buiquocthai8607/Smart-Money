@@ -2,14 +2,19 @@ import { useCallback, useState } from 'react';
 import { HashRouter, Link, Route, Routes } from 'react-router-dom';
 import { Header } from './components/Header';
 import { MultiStepTransactionModal } from './components/MultiStepTransactionModal';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/authContextDef';
 import { FinanceProvider } from './context/FinanceContext';
+import { AuthPage } from './pages/AuthPage';
 import { BudgetsPage } from './pages/BudgetsPage';
 import { DetailPage } from './pages/DetailPage';
 import { ListPage } from './pages/ListPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ReportsPage } from './pages/ReportsPage';
 import { WalletsPage } from './pages/WalletsPage';
 
 function AppShell() {
+  const { currentUser } = useAuth();
   const [newTxOpen, setNewTxOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -42,6 +47,7 @@ function AppShell() {
           />
           <Route path="/budgets" element={<BudgetsPage onNotify={notify} />} />
           <Route path="/reports" element={<ReportsPage onNotify={notify} />} />
+          <Route path="/profile" element={<ProfilePage onNotify={notify} />} />
           <Route
             path="*"
             element={
@@ -63,7 +69,7 @@ function AppShell() {
 
       <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-600">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          SMART MONEY · MSSV 6651071068 · Dữ liệu lưu cục bộ trên trình duyệt (localStorage), số liệu phân tích chỉ mang tính tham khảo.
+          SMART MONEY · Tài khoản: {currentUser?.email ?? ''} · Dữ liệu lưu riêng theo từng tài khoản trong trình duyệt (localStorage), số liệu phân tích chỉ mang tính tham khảo.
         </div>
       </footer>
 
@@ -86,13 +92,35 @@ function AppShell() {
   );
 }
 
-export function App() {
+function AuthenticatedGate() {
+  const { currentUser, isReady } = useAuth();
+
+  if (!isReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+        Đang tải dữ liệu SMART MONEY...
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <AuthPage />;
+  }
+
   return (
-    <FinanceProvider>
+    <FinanceProvider key={currentUser.id} userId={currentUser.id}>
       <HashRouter>
         <AppShell />
       </HashRouter>
     </FinanceProvider>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AuthenticatedGate />
+    </AuthProvider>
   );
 }
 
