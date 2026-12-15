@@ -241,9 +241,14 @@ export function SpendingCharts({
                         strokeWidth={isFocused ? 26 : 22}
                         strokeDasharray={`${dashLength} ${circumference}`}
                         strokeDashoffset={-offset}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`${item.name}: ${item.percent}% (${formatMoney(item.amount, hideBalances)})`}
                         onMouseEnter={() => setActiveSliceId(item.categoryId)}
                         onMouseLeave={() => setActiveSliceId(null)}
-                        className="cursor-pointer transition-all"
+                        onFocus={() => setActiveSliceId(item.categoryId)}
+                        onBlur={() => setActiveSliceId(null)}
+                        className="cursor-pointer transition-all focus:outline-none"
                       />
                     );
                   })}

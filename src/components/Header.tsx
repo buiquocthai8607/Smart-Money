@@ -10,10 +10,9 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Tổng quan' },
+  { to: '/', label: 'Dashboard' },
   { to: '/wallets', label: 'Ví tiền' },
-  { to: '/budgets', label: 'Ngân sách & Mục tiêu' },
-  { to: '/reports', label: 'Báo cáo' },
+  { to: '/budgets', label: 'Ngân sách' },
   { to: '/profile', label: 'Hồ sơ' },
 ];
 

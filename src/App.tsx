@@ -16,7 +16,13 @@ import { WalletsPage } from './pages/WalletsPage';
 function AppShell() {
   const { currentUser } = useAuth();
   const [newTxOpen, setNewTxOpen] = useState(false);
+  const [prefilledDate, setPrefilledDate] = useState<string | undefined>(undefined);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const openNewTx = useCallback((initialDate?: string) => {
+    setPrefilledDate(initialDate);
+    setNewTxOpen(true);
+  }, []);
 
   const notify = useCallback((message: string) => {
     setToastMessage(message);
@@ -27,13 +33,20 @@ function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <Header onOpenNewTransaction={() => setNewTxOpen(true)} />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Chuyển thẳng tới nội dung chính
+      </a>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <Header onOpenNewTransaction={() => openNewTx()} />
+
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         <Routes>
           <Route
             path="/"
-            element={<ListPage onOpenNewTransaction={() => setNewTxOpen(true)} />}
+            element={<ListPage onOpenNewTransaction={openNewTx} />}
           />
           <Route path="/item/:id" element={<DetailPage onNotify={notify} />} />
           <Route
@@ -41,7 +54,7 @@ function AppShell() {
             element={
               <WalletsPage
                 onNotify={notify}
-                onOpenNewTransaction={() => setNewTxOpen(true)}
+                onOpenNewTransaction={() => openNewTx()}
               />
             }
           />
@@ -75,7 +88,11 @@ function AppShell() {
 
       <MultiStepTransactionModal
         isOpen={newTxOpen}
-        onClose={() => setNewTxOpen(false)}
+        initialDate={prefilledDate}
+        onClose={() => {
+          setNewTxOpen(false);
+          setPrefilledDate(undefined);
+        }}
         onSaved={notify}
       />
 

@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { ExpenseCalendar } from '../components/ExpenseCalendar';
+import { MonthlyCoachCard } from '../components/MonthlyCoachCard';
 import { Pagination } from '../components/Pagination';
 import { SpendingCharts } from '../components/SpendingCharts';
 import { TransactionCard } from '../components/TransactionCard';
 import { useFinance } from '../context/financeContextDef';
 import {
   buildExpenseBreakdown,
+  buildMonthlyCoachSummary,
   buildMonthlySeries,
-  computeBudgetUsage,
   computePeriodTotals,
   computeWalletBalance,
+  exportTransactionsToCsv,
   findUnusualExpenseIds,
   formatMoney,
   formatMonthLabel,
@@ -19,7 +21,7 @@ import type { TransactionType } from '../types';
 import { debounce } from '../utils';
 
 interface ListPageProps {
-  onOpenNewTransaction: () => void;
+  onOpenNewTransaction: (initialDate?: string) => void;
 }
 
 type SortOption = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
@@ -35,7 +37,8 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
     return Array.from(months).sort().reverse();
   }, [state.transactions]);
 
-  const latestMonth = availableMonths[0] ?? '2026-12';
+  const fallbackCurrentMonth = new Date().toISOString().slice(0, 7);
+  const latestMonth = availableMonths[0] ?? fallbackCurrentMonth;
 
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [searchInput, setSearchInput] = useState<string>('');
@@ -75,6 +78,25 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
     [state.transactions, summaryMonth],
   );
 
+  const coachMonthKey = summaryMonth ?? latestMonth;
+  const coachSummary = useMemo(
+    () =>
+      buildMonthlyCoachSummary(
+        state.transactions,
+        state.categories,
+        state.budgets,
+        coachMonthKey,
+        state.hideBalances,
+      ),
+    [
+      state.transactions,
+      state.categories,
+      state.budgets,
+      coachMonthKey,
+      state.hideBalances,
+    ],
+  );
+
   const monthlySeries = useMemo(
     () => buildMonthlySeries(state.transactions, 6),
     [state.transactions],
@@ -88,22 +110,6 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
   const unusualIds = useMemo(
     () => findUnusualExpenseIds(state.transactions),
     [state.transactions],
-  );
-
-  const budgetAlerts = useMemo(() => {
-    return state.budgets
-      .filter((b) => b.month === latestMonth)
-      .map((b) => {
-        const usage = computeBudgetUsage(b, state.transactions);
-        const category = state.categories.find((c) => c.id === b.categoryId);
-        return { budget: b, usage, category };
-      })
-      .filter((item) => item.usage.status !== 'safe');
-  }, [state.budgets, state.transactions, state.categories, latestMonth]);
-
-  const unpaidBillsCount = useMemo(
-    () => state.bills.filter((b) => !b.isPaid).length,
-    [state.bills],
   );
 
   const filteredTransactions = useMemo(() => {
@@ -176,16 +182,33 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
     setCurrentPage(1);
   };
 
+  const handleExportCsv = (): void => {
+    const csvContent = exportTransactionsToCsv(
+      filteredTransactions,
+      state.categories,
+      state.wallets,
+    );
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `smart-money-${selectedMonth}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
-      <section aria-label="Tổng quan tài chính cá nhân">
+      <section aria-label="Tổng quan thu chi cá nhân">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Tổng quan thu chi cá nhân
+              Dashboard thu chi cá nhân
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Theo dõi dòng tiền, ngân sách và phân tích chi tiêu theo thời gian thực
+              Theo dõi số dư, lịch chi tiêu theo ngày, nhận xét thông minh và biểu đồ thống kê
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -199,7 +222,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
                 setSelectedMonth(e.target.value);
                 setCurrentPage(1);
               }}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+              className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
             >
               <option value="all">Tất cả các tháng</option>
               {availableMonths.map((m) => (
@@ -208,13 +231,20 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Xuất CSV
+            </button>
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-brand-200 bg-brand-700 p-5 text-white shadow-sm">
             <p className="text-xs font-medium text-brand-100">Tổng số dư hiện tại</p>
-            <p className="mt-2 text-2xl font-extrabold">
+            <p className="mt-2 text-2xl font-extrabold tabular-nums">
               {formatMoney(totalBalance, state.hideBalances)}
             </p>
             <p className="mt-2 text-xs text-brand-100">
@@ -224,7 +254,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-xs font-medium text-slate-600">Tổng thu nhập</p>
-            <p className="mt-2 text-2xl font-extrabold text-brand-700">
+            <p className="mt-2 text-2xl font-extrabold text-brand-700 tabular-nums">
               +{formatMoney(periodTotals.income, state.hideBalances)}
             </p>
             <p className="mt-2 text-xs text-slate-600">
@@ -234,18 +264,18 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-xs font-medium text-slate-600">Tổng chi tiêu</p>
-            <p className="mt-2 text-2xl font-extrabold text-rose-700">
+            <p className="mt-2 text-2xl font-extrabold text-rose-700 tabular-nums">
               -{formatMoney(periodTotals.expense, state.hideBalances)}
             </p>
             <p className="mt-2 text-xs text-slate-600">
-              Không tính chuyển tiền nội bộ giữa ví
+              Không tính chuyển tiền nội bộ
             </p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-xs font-medium text-slate-600">Dòng tiền ròng</p>
             <p
-              className={`mt-2 text-2xl font-extrabold ${
+              className={`mt-2 text-2xl font-extrabold tabular-nums ${
                 periodTotals.net >= 0 ? 'text-brand-700' : 'text-rose-700'
               }`}
             >
@@ -261,38 +291,15 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
         </div>
       </section>
 
-      {(budgetAlerts.length > 0 || unpaidBillsCount > 0) && (
-        <section
-          aria-label="Cảnh báo ngân sách và hóa đơn"
-          className="rounded-2xl border border-amber-200 bg-amber-50 p-4"
-        >
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1 text-sm text-amber-950">
-              <p className="font-bold">Nhắc nhở tài chính kỳ {formatMonthLabel(latestMonth)}</p>
-              <ul className="list-inside list-disc space-y-0.5 text-xs text-amber-900">
-                {budgetAlerts.map(({ budget, usage, category }) => (
-                  <li key={budget.id}>
-                    Ngân sách <strong>{category?.name ?? 'Danh mục'}</strong> đã dùng{' '}
-                    <strong>{usage.percent}%</strong> ({formatMoney(usage.spent, state.hideBalances)} /{' '}
-                    {formatMoney(budget.limitAmount, state.hideBalances)}).
-                  </li>
-                ))}
-                {unpaidBillsCount > 0 && (
-                  <li>
-                    Hiện có <strong>{unpaidBillsCount}</strong> hóa đơn định kỳ chưa đánh dấu thanh toán.
-                  </li>
-                )}
-              </ul>
-            </div>
-            <Link
-              to="/budgets"
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-amber-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-700"
-            >
-              Kiểm tra ngân sách →
-            </Link>
-          </div>
-        </section>
-      )}
+      <MonthlyCoachCard summary={coachSummary} />
+
+      <ExpenseCalendar
+        transactions={state.transactions}
+        categories={state.categories}
+        wallets={state.wallets}
+        hideBalances={state.hideBalances}
+        onAddForDate={(isoDate) => onOpenNewTransaction(isoDate)}
+      />
 
       <SpendingCharts
         monthlySeries={monthlySeries}
@@ -315,7 +322,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
             <button
               type="button"
               onClick={resetFilters}
-              className="self-start rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-600 sm:self-auto"
+              className="min-h-[36px] self-start rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-600 sm:self-auto"
             >
               Đặt lại bộ lọc
             </button>
@@ -332,7 +339,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Tìm theo tiêu đề, ghi chú, địa điểm..."
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
             </div>
 
@@ -347,7 +354,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
                   setTypeFilter(e.target.value as 'all' | TransactionType);
                   setCurrentPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="all">Tất cả loại</option>
                 <option value="expense">Khoản chi</option>
@@ -367,7 +374,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
                   setCategoryFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="all">Tất cả danh mục</option>
                 {state.categories.map((c) => (
@@ -389,7 +396,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
                   setWalletFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="all">Tất cả ví</option>
                 {state.wallets.map((w) => (
@@ -409,7 +416,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
                   setSortBy(e.target.value as SortOption);
                   setCurrentPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 <option value="date-desc">Mới nhất</option>
                 <option value="date-asc">Cũ nhất</option>
@@ -426,7 +433,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
               Không tìm thấy giao dịch phù hợp
             </p>
             <p className="mt-1 text-sm text-slate-600">
-              Thử thay đổi từ khóa tìm kiếm hoặc thêm giao dịch mới.
+              Thử thay đổi bộ lọc hoặc bấm nút bên dưới để thêm giao dịch mới.
             </p>
             <div className="mt-4 flex justify-center gap-3">
               <button
@@ -438,7 +445,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
               </button>
               <button
                 type="button"
-                onClick={onOpenNewTransaction}
+                onClick={() => onOpenNewTransaction()}
                 className="rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
               >
                 + Thêm giao dịch

@@ -16,6 +16,7 @@ import { validateEmail } from '../utils';
 interface MultiStepTransactionModalProps {
   isOpen: boolean;
   editingTransaction?: Transaction;
+  initialDate?: string;
   onClose: () => void;
   onSaved: (message: string) => void;
 }
@@ -50,6 +51,7 @@ function buildInitialValues(
   defaultWalletId: string,
   secondWalletId: string,
   defaultExpenseCatId: string,
+  initialDate?: string,
 ): FormValues {
   if (editing) {
     return {
@@ -72,7 +74,7 @@ function buildInitialValues(
     amount: '',
     walletId: defaultWalletId,
     toWalletId: secondWalletId,
-    date: new Date().toISOString().slice(0, 10),
+    date: initialDate ?? new Date().toISOString().slice(0, 10),
     categoryId: defaultExpenseCatId,
     title: '',
     tag: 'essential',
@@ -86,6 +88,7 @@ function buildInitialValues(
 export function MultiStepTransactionModal({
   isOpen,
   editingTransaction,
+  initialDate,
   onClose,
   onSaved,
 }: MultiStepTransactionModalProps) {
@@ -110,6 +113,7 @@ export function MultiStepTransactionModal({
       firstWalletId,
       secondWalletId,
       firstExpenseCatId,
+      initialDate,
     ),
   );
   const [errors, setErrors] = useState<FormErrors>({});
@@ -124,10 +128,11 @@ export function MultiStepTransactionModal({
           firstWalletId,
           secondWalletId,
           firstExpenseCatId,
+          initialDate,
         ),
       );
     }
-  }, [isOpen, editingTransaction, firstWalletId, secondWalletId, firstExpenseCatId]);
+  }, [isOpen, editingTransaction, firstWalletId, secondWalletId, firstExpenseCatId, initialDate]);
 
   const availableCategories = useMemo(() => {
     if (values.type === 'transfer') {
