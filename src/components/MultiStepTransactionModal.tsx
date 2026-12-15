@@ -13,10 +13,17 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { Transaction, TransactionTag, TransactionType } from '../types';
 import { validateEmail } from '../utils';
 
+export interface QuickTxPreset {
+  date?: string;
+  type?: TransactionType;
+  categoryId?: string;
+}
+
 interface MultiStepTransactionModalProps {
   isOpen: boolean;
   editingTransaction?: Transaction;
   initialDate?: string;
+  initialPreset?: QuickTxPreset;
   onClose: () => void;
   onSaved: (message: string) => void;
 }
@@ -52,6 +59,7 @@ function buildInitialValues(
   secondWalletId: string,
   defaultExpenseCatId: string,
   initialDate?: string,
+  initialPreset?: QuickTxPreset,
 ): FormValues {
   if (editing) {
     return {
@@ -69,15 +77,18 @@ function buildInitialValues(
       isRecurring: Boolean(editing.isRecurring),
     };
   }
+  const type = initialPreset?.type ?? 'expense';
   return {
-    type: 'expense',
+    type,
     amount: '',
     walletId: defaultWalletId,
     toWalletId: secondWalletId,
-    date: initialDate ?? new Date().toISOString().slice(0, 10),
-    categoryId: defaultExpenseCatId,
+    date: initialPreset?.date ?? initialDate ?? new Date().toISOString().slice(0, 10),
+    categoryId:
+      initialPreset?.categoryId ??
+      (type === 'income' ? 'cat-inc-salary' : defaultExpenseCatId),
     title: '',
-    tag: 'essential',
+    tag: type === 'income' ? 'work' : 'essential',
     merchant: '',
     receiptEmail: '',
     note: '',
@@ -89,6 +100,7 @@ export function MultiStepTransactionModal({
   isOpen,
   editingTransaction,
   initialDate,
+  initialPreset,
   onClose,
   onSaved,
 }: MultiStepTransactionModalProps) {
@@ -114,6 +126,7 @@ export function MultiStepTransactionModal({
       secondWalletId,
       firstExpenseCatId,
       initialDate,
+      initialPreset,
     ),
   );
   const [errors, setErrors] = useState<FormErrors>({});
@@ -129,10 +142,11 @@ export function MultiStepTransactionModal({
           secondWalletId,
           firstExpenseCatId,
           initialDate,
+          initialPreset,
         ),
       );
     }
-  }, [isOpen, editingTransaction, firstWalletId, secondWalletId, firstExpenseCatId, initialDate]);
+  }, [isOpen, editingTransaction, firstWalletId, secondWalletId, firstExpenseCatId, initialDate, initialPreset]);
 
   const availableCategories = useMemo(() => {
     if (values.type === 'transfer') {

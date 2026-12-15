@@ -7,6 +7,7 @@ import {
 } from '../financeHelpers';
 import type { Category, Transaction, Wallet } from '../types';
 import { truncateText } from '../utils';
+import { CategoryIcon } from './CategoryIcon';
 
 interface TransactionCardProps {
   transaction: Transaction;
@@ -47,17 +48,28 @@ export function TransactionCard({
         : 'bg-sky-50 text-sky-800 border-sky-200';
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
       <div>
-        <div className="flex items-start justify-between gap-2">
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${typeBadgeColor}`}
-          >
-            {getTypeLabel(transaction.type)}
-          </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CategoryIcon
+              categoryId={transaction.categoryId}
+              isTransfer={transaction.type === 'transfer'}
+              color={
+                transaction.type === 'transfer'
+                  ? '#0284C7'
+                  : category?.color ?? '#059669'
+              }
+            />
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${typeBadgeColor}`}
+            >
+              {getTypeLabel(transaction.type)}
+            </span>
+          </div>
           <time
             dateTime={transaction.date}
-            className="text-xs font-medium text-slate-600"
+            className="text-xs font-medium text-slate-600 tabular-nums"
           >
             {formatShortDate(transaction.date)}
           </time>
@@ -79,7 +91,7 @@ export function TransactionCard({
 
       <div className="mt-4 border-t border-slate-100 pt-3">
         <div className="flex items-baseline justify-between gap-2">
-          <span className={`text-lg font-extrabold ${amountColor}`}>
+          <span className={`text-lg font-extrabold tabular-nums ${amountColor}`}>
             {amountPrefix}
             {formatMoney(transaction.amount, hideBalances)}
           </span>

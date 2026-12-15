@@ -7,6 +7,7 @@ import {
   getTypeLabel,
 } from '../financeHelpers';
 import type { Category, Transaction, Wallet } from '../types';
+import { CategoryIcon } from './CategoryIcon';
 
 interface ExpenseCalendarProps {
   transactions: Transaction[];
@@ -368,16 +369,27 @@ export function ExpenseCalendar({
                         to={`/item/${tx.id}`}
                         className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-slate-900">
-                            {tx.title}
-                          </p>
-                          <p className="mt-0.5 truncate text-xs text-slate-600">
-                            {tx.type === 'transfer'
-                              ? getTypeLabel(tx.type)
-                              : cat?.name ?? 'Danh mục'}{' '}
-                            · {wallet?.name ?? 'Ví'}
-                          </p>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <CategoryIcon
+                            categoryId={tx.categoryId}
+                            isTransfer={tx.type === 'transfer'}
+                            color={
+                              tx.type === 'transfer'
+                                ? '#0284C7'
+                                : cat?.color ?? '#059669'
+                            }
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-slate-900">
+                              {tx.title}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-slate-600">
+                              {tx.type === 'transfer'
+                                ? getTypeLabel(tx.type)
+                                : cat?.name ?? 'Danh mục'}{' '}
+                              · {wallet?.name ?? 'Ví'}
+                            </p>
+                          </div>
                         </div>
                         <span
                           className={`shrink-0 text-sm font-extrabold tabular-nums ${

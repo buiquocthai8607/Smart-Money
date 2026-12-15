@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import bgUrl from '../assets/smart-money-bg.jpg';
 import logoUrl from '../assets/smart-money-logo.jpg';
 import { useAuth } from '../context/authContextDef';
 import type { ExtraIncomeItem } from '../types';
@@ -99,8 +100,11 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6">
-      <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-10">
+    <div
+      className="min-h-screen bg-emerald-50 bg-cover bg-center px-4 py-8 sm:px-6"
+      style={{ backgroundImage: `url(${bgUrl})` }}
+    >
+      <div className="mx-auto max-w-3xl rounded-3xl border border-white/80 bg-white/95 p-6 shadow-2xl backdrop-blur-md sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
           <div className="flex items-center gap-3.5">
             <img

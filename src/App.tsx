@@ -1,6 +1,10 @@
 import { useCallback, useState } from 'react';
 import { HashRouter, Link, Route, Routes } from 'react-router-dom';
-import { MultiStepTransactionModal } from './components/MultiStepTransactionModal';
+import bgUrl from './assets/smart-money-bg.jpg';
+import {
+  MultiStepTransactionModal,
+  type QuickTxPreset,
+} from './components/MultiStepTransactionModal';
 import { Sidebar } from './components/Sidebar';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/authContextDef';
@@ -19,11 +23,17 @@ function AppShell() {
   const { currentUser } = useAuth();
   const { state, toggleHideBalances } = useFinance();
   const [newTxOpen, setNewTxOpen] = useState(false);
-  const [prefilledDate, setPrefilledDate] = useState<string | undefined>(undefined);
+  const [prefilledPreset, setPrefilledPreset] = useState<QuickTxPreset | undefined>(
+    undefined,
+  );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const openNewTx = useCallback((initialDate?: string) => {
-    setPrefilledDate(initialDate);
+  const openNewTx = useCallback((preset?: string | QuickTxPreset) => {
+    if (typeof preset === 'string') {
+      setPrefilledPreset({ date: preset });
+    } else {
+      setPrefilledPreset(preset);
+    }
     setNewTxOpen(true);
   }, []);
 
@@ -45,7 +55,12 @@ function AppShell() {
 
       <Sidebar onOpenNewTransaction={() => openNewTx()} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        className="flex min-w-0 flex-1 flex-col bg-emerald-50/40 bg-cover bg-fixed bg-center"
+        style={{
+          backgroundImage: `linear-gradient(rgba(248, 250, 252, 0.88), rgba(248, 250, 252, 0.9)), url(${bgUrl})`,
+        }}
+      >
         <div className="hidden items-center justify-between border-b border-slate-200 bg-white/80 px-6 py-3 backdrop-blur lg:flex">
           <div className="text-sm text-slate-600">
             Xin chào,{' '}
@@ -141,10 +156,10 @@ function AppShell() {
 
       <MultiStepTransactionModal
         isOpen={newTxOpen}
-        initialDate={prefilledDate}
+        initialPreset={prefilledPreset}
         onClose={() => {
           setNewTxOpen(false);
-          setPrefilledDate(undefined);
+          setPrefilledPreset(undefined);
         }}
         onSaved={notify}
       />

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ExpenseCalendar } from '../components/ExpenseCalendar';
 import { MonthlyCoachCard } from '../components/MonthlyCoachCard';
+import type { QuickTxPreset } from '../components/MultiStepTransactionModal';
 import { Pagination } from '../components/Pagination';
 import { SpendingCharts } from '../components/SpendingCharts';
 import { TransactionCard } from '../components/TransactionCard';
@@ -22,7 +23,7 @@ import type { TransactionType } from '../types';
 import { debounce } from '../utils';
 
 interface ListPageProps {
-  onOpenNewTransaction: (initialDate?: string) => void;
+  onOpenNewTransaction: (preset?: string | QuickTxPreset) => void;
   onNotify: (message: string) => void;
 }
 
@@ -302,8 +303,16 @@ export function ListPage({ onOpenNewTransaction, onNotify }: ListPageProps) {
         )}
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
-            <p className="text-xs font-medium text-brand-100">Tổng số dư hiện tại</p>
+          <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-brand-100">Tổng số dư hiện tại</p>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/15" aria-hidden="true">
+                <svg className="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="2" y="5" width="20" height="14" rx="2.5" />
+                  <path d="M16 12h4" />
+                </svg>
+              </span>
+            </div>
             <p className="mt-2 text-2xl font-extrabold tabular-nums">
               {formatMoney(totalBalance, state.hideBalances)}
             </p>
@@ -312,8 +321,16 @@ export function ListPage({ onOpenNewTransaction, onNotify }: ListPageProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-medium text-slate-600">Tổng thu nhập</p>
+          <div className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-slate-600">Tổng thu nhập</p>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-700" aria-hidden="true">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" strokeLinecap="round" strokeLinejoin="round" />
+                  <polyline points="17 6 23 6 23 12" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </div>
             <p className="mt-2 text-2xl font-extrabold text-brand-700 tabular-nums">
               +{formatMoney(periodTotals.income, state.hideBalances)}
             </p>
@@ -322,8 +339,16 @@ export function ListPage({ onOpenNewTransaction, onNotify }: ListPageProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-medium text-slate-600">Tổng chi tiêu</p>
+          <div className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-slate-600">Tổng chi tiêu</p>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-700" aria-hidden="true">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" strokeLinecap="round" strokeLinejoin="round" />
+                  <polyline points="17 18 23 18 23 12" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </div>
             <p className="mt-2 text-2xl font-extrabold text-rose-700 tabular-nums">
               -{formatMoney(periodTotals.expense, state.hideBalances)}
             </p>
@@ -332,8 +357,15 @@ export function ListPage({ onOpenNewTransaction, onNotify }: ListPageProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-medium text-slate-600">Dòng tiền ròng</p>
+          <div className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-slate-600">Dòng tiền ròng</p>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-700" aria-hidden="true">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </div>
             <p
               className={`mt-2 text-2xl font-extrabold tabular-nums ${
                 periodTotals.net >= 0 ? 'text-brand-700' : 'text-rose-700'
@@ -348,6 +380,59 @@ export function ListPage({ onOpenNewTransaction, onNotify }: ListPageProps) {
                 : 'Chưa có thu nhập trong kỳ'}
             </p>
           </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 shadow-sm">
+          <span className="mr-1 text-xs font-bold text-slate-700">Ghi nhanh:</span>
+          <button
+            type="button"
+            onClick={() =>
+              onOpenNewTransaction({ type: 'expense', categoryId: 'cat-exp-food' })
+            }
+            className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+          >
+            + Ăn uống
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onOpenNewTransaction({
+                type: 'expense',
+                categoryId: 'cat-exp-transport',
+              })
+            }
+            className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+          >
+            + Đi lại
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onOpenNewTransaction({
+                type: 'expense',
+                categoryId: 'cat-exp-shopping',
+              })
+            }
+            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100"
+          >
+            + Mua sắm
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onOpenNewTransaction({ type: 'income', categoryId: 'cat-inc-salary' })
+            }
+            className="rounded-xl border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-900 hover:bg-brand-100"
+          >
+            + Khoản thu
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenNewTransaction({ type: 'transfer' })}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+          >
+            ⇄ Chuyển ví
+          </button>
         </div>
       </section>
 
