@@ -8,11 +8,13 @@ import {
 import {
   buildDemoUserRecord,
   createEmptyUserFinanceState,
+  createOnboardedFinanceState,
   createSampleUserFinanceState,
   DEMO_EMAIL,
   DEMO_PASSWORD_DEFAULT,
   DEMO_USER_ID,
   hashPassword,
+  loadFinanceStateForUser,
   saveFinanceStateForUser,
   SESSION_STORAGE_KEY,
   USERS_STORAGE_KEY,
@@ -24,6 +26,7 @@ import {
   type AuthActionResult,
   type AuthContextValue,
   type LoginInput,
+  type OnboardingPayload,
   type RegisterInput,
 } from './authContextDef';
 
@@ -34,6 +37,12 @@ function toPublicUser(account: UserAccount): PublicUser {
     email: account.email,
     createdAt: account.createdAt,
     isDemo: account.isDemo,
+    age: account.age,
+    occupation: account.occupation,
+    estimatedSalary: account.estimatedSalary,
+    salaryReceivedThisMonth: account.salaryReceivedThisMonth,
+    extraIncomes: account.extraIncomes,
+    onboardingCompleted: account.onboardingCompleted,
   };
 }
 
@@ -171,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         passwordHash,
         createdAt: new Date().toISOString().slice(0, 10),
+        onboardingCompleted: false,
       };
 
       const initialFinance = input.includeSampleData
@@ -248,8 +258,71 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCurrentUserId(null);
   }, []);
 
+  const completeOnboarding = useCallback(
+    (payload: OnboardingPayload): AuthActionResult => {
+      if (!currentUserId) {
+        return { ok: false, error: 'Phiên đăng nhập không hợp lệ.' };
+      }
+      const trimmedName = payload.fullName.trim();
+      if (trimmedName.length < 2) {
+        return { ok: false, error: 'Họ và tên phải có ít nhất 2 ký tự.' };
+      }
+      if (payload.age < 12 || payload.age > 100) {
+        return { ok: false, error: 'Tuổi hợp lệ từ 12 đến 100.' };
+      }
+      if (payload.occupation.trim().length < 2) {
+        return { ok: false, error: 'Vui lòng nhập hoặc chọn nghề nghiệp.' };
+      }
+      if (payload.estimatedSalary < 0) {
+        return { ok: false, error: 'Lương ước tính không thể là số âm.' };
+      }
+
+      const existingFinance = loadFinanceStateForUser(currentUserId);
+      const nextFinance = createOnboardedFinanceState(existingFinance, {
+        estimatedSalary: payload.estimatedSalary,
+        salaryReceivedThisMonth: payload.salaryReceivedThisMonth,
+        extraIncomes: payload.extraIncomes,
+      });
+      saveFinanceStateForUser(currentUserId, nextFinance);
+
+      const nextUsers = users.map((u) =>
+        u.id === currentUserId
+          ? {
+              ...u,
+              fullName: trimmedName,
+              age: payload.age,
+              occupation: payload.occupation.trim(),
+              estimatedSalary: Math.round(payload.estimatedSalary),
+              salaryReceivedThisMonth: payload.salaryReceivedThisMonth,
+              extraIncomes: payload.extraIncomes,
+              onboardingCompleted: true,
+            }
+          : u,
+      );
+      writeStoredUsers(nextUsers);
+      setUsers(nextUsers);
+      return { ok: true };
+    },
+    [users, currentUserId],
+  );
+
+  const markSalaryReceived = useCallback((): void => {
+    if (!currentUserId) {
+      return;
+    }
+    const nextUsers = users.map((u) =>
+      u.id === currentUserId ? { ...u, salaryReceivedThisMonth: true } : u,
+    );
+    writeStoredUsers(nextUsers);
+    setUsers(nextUsers);
+  }, [users, currentUserId]);
+
   const updateProfile = useCallback(
-    (fullName: string): AuthActionResult => {
+    (
+      fullName: string,
+      age?: number,
+      occupation?: string,
+    ): AuthActionResult => {
       const trimmed = fullName.trim();
       if (trimmed.length < 2) {
         return { ok: false, error: 'Tên hiển thị phải có ít nhất 2 ký tự.' };
@@ -259,7 +332,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const nextUsers = users.map((u) =>
-        u.id === currentUserId ? { ...u, fullName: trimmed } : u,
+        u.id === currentUserId
+          ? {
+              ...u,
+              fullName: trimmed,
+              age: age ?? u.age,
+              occupation: occupation?.trim() || u.occupation,
+            }
+          : u,
       );
       writeStoredUsers(nextUsers);
       setUsers(nextUsers);
@@ -306,6 +386,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       loginAsDemo,
       logout,
+      completeOnboarding,
+      markSalaryReceived,
       updateProfile,
       changePassword,
     }),
@@ -316,6 +398,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       loginAsDemo,
       logout,
+      completeOnboarding,
+      markSalaryReceived,
       updateProfile,
       changePassword,
     ],

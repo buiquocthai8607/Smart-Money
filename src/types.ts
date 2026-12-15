@@ -87,6 +87,13 @@ export interface FinanceState extends FinanceSeedData {
   hideBalances: boolean;
 }
 
+export interface ExtraIncomeItem {
+  id: string;
+  name: string;
+  amount: number;
+  receivedThisMonth: boolean;
+}
+
 export interface UserAccount {
   id: string;
   fullName: string;
@@ -94,6 +101,12 @@ export interface UserAccount {
   passwordHash: string;
   createdAt: string;
   isDemo?: boolean;
+  age?: number;
+  occupation?: string;
+  estimatedSalary?: number;
+  salaryReceivedThisMonth?: boolean;
+  extraIncomes?: ExtraIncomeItem[];
+  onboardingCompleted?: boolean;
 }
 
 export interface PublicUser {
@@ -102,6 +115,12 @@ export interface PublicUser {
   email: string;
   createdAt: string;
   isDemo?: boolean;
+  age?: number;
+  occupation?: string;
+  estimatedSalary?: number;
+  salaryReceivedThisMonth?: boolean;
+  extraIncomes?: ExtraIncomeItem[];
+  onboardingCompleted?: boolean;
 }
 
 export interface AuthSession {

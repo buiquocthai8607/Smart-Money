@@ -15,6 +15,8 @@ export function ProfilePage({ onNotify }: ProfilePageProps) {
   const { state, clearPersonalData, resetDemoData } = useFinance();
 
   const [fullName, setFullName] = useState(currentUser?.fullName ?? '');
+  const [age, setAge] = useState(String(currentUser?.age ?? ''));
+  const [occupation, setOccupation] = useState(currentUser?.occupation ?? '');
   const [profileError, setProfileError] = useState('');
 
   const [currentPassword, setCurrentPassword] = useState('');
@@ -40,12 +42,13 @@ export function ProfilePage({ onNotify }: ProfilePageProps) {
   const handleUpdateProfile = (event: React.FormEvent): void => {
     event.preventDefault();
     setProfileError('');
-    const result = updateProfile(fullName);
+    const parsedAge = age ? Number(age) : undefined;
+    const result = updateProfile(fullName, parsedAge, occupation);
     if (!result.ok) {
       setProfileError(result.error ?? 'Không thể cập nhật hồ sơ.');
       return;
     }
-    onNotify('Đã cập nhật tên hiển thị thành công.');
+    onNotify('Đã cập nhật hồ sơ cá nhân thành công.');
   };
 
   const handleChangePassword = async (event: React.FormEvent): Promise<void> => {
@@ -181,6 +184,40 @@ export function ProfilePage({ onNotify }: ProfilePageProps) {
                   onChange={(e) => setFullName(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="profile-age"
+                    className="block text-sm font-semibold text-slate-800"
+                  >
+                    Tuổi
+                  </label>
+                  <input
+                    id="profile-age"
+                    type="number"
+                    min={12}
+                    max={100}
+                    value={age}
+                    onChange={(e) => setAge(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="profile-occupation"
+                    className="block text-sm font-semibold text-slate-800"
+                  >
+                    Nghề nghiệp
+                  </label>
+                  <input
+                    id="profile-occupation"
+                    type="text"
+                    value={occupation}
+                    onChange={(e) => setOccupation(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600"
+                  />
+                </div>
               </div>
               <div>
                 <label

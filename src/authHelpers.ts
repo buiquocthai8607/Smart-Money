@@ -1,5 +1,12 @@
 import seedJson from './data/data.json';
-import type { FinanceSeedData, FinanceState, UserAccount } from './types';
+import type {
+  Budget,
+  ExtraIncomeItem,
+  FinanceSeedData,
+  FinanceState,
+  Transaction,
+  UserAccount,
+} from './types';
 
 export const USERS_STORAGE_KEY = 'smart_money_users_v1';
 export const SESSION_STORAGE_KEY = 'smart_money_session_v1';
@@ -91,11 +98,113 @@ export function createSampleUserFinanceState(): FinanceState {
 export function buildDemoUserRecord(passwordHash: string): UserAccount {
   return {
     id: DEMO_USER_ID,
-    fullName: 'Minh Anh (Tài khoản mẫu)',
+    fullName: 'Minh Anh',
     email: DEMO_EMAIL,
     passwordHash,
     createdAt: '2026-12-01',
     isDemo: true,
+    age: 22,
+    occupation: 'Sinh viên / Lập trình viên',
+    estimatedSalary: 14500000,
+    salaryReceivedThisMonth: true,
+    extraIncomes: [
+      {
+        id: 'extra-demo-1',
+        name: 'Freelance cuối tuần',
+        amount: 3500000,
+        receivedThisMonth: true,
+      },
+    ],
+    onboardingCompleted: true,
+  };
+}
+
+export interface OnboardingSetupInput {
+  estimatedSalary: number;
+  salaryReceivedThisMonth: boolean;
+  extraIncomes: ExtraIncomeItem[];
+}
+
+export function createOnboardedFinanceState(
+  existingState: FinanceState | null,
+  setup: OnboardingSetupInput,
+): FinanceState {
+  const base = existingState ?? createEmptyUserFinanceState();
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const currentMonth = todayIso.slice(0, 7);
+  const monthNumber = Number(todayIso.slice(5, 7));
+
+  const bankWalletId =
+    base.wallets.find((w) => w.type === 'bank')?.id ??
+    base.wallets[0]?.id ??
+    'wallet-bank';
+  const ewalletId =
+    base.wallets.find((w) => w.type === 'ewallet')?.id ?? bankWalletId;
+
+  const starterTransactions: Transaction[] = [...base.transactions];
+
+  if (setup.salaryReceivedThisMonth && setup.estimatedSalary > 0) {
+    starterTransactions.unshift({
+      id: `tx-salary-${Date.now()}`,
+      title: `Lương chính tháng ${monthNumber}`,
+      type: 'income',
+      amount: Math.round(setup.estimatedSalary),
+      date: todayIso,
+      categoryId: 'cat-inc-salary',
+      walletId: bankWalletId,
+      tag: 'work',
+      note: 'Tự động ghi nhận từ thiết lập thu nhập hàng tháng',
+      isRecurring: true,
+    });
+  }
+
+  setup.extraIncomes.forEach((extra, index) => {
+    if (extra.receivedThisMonth && extra.amount > 0) {
+      starterTransactions.unshift({
+        id: `tx-extra-${Date.now()}-${index}`,
+        title: extra.name.trim() || `Thu nhập phụ #${index + 1}`,
+        type: 'income',
+        amount: Math.round(extra.amount),
+        date: todayIso,
+        categoryId: 'cat-inc-freelance',
+        walletId: ewalletId,
+        tag: 'work',
+        note: 'Khoản thu nhập phụ đã nhận trong tháng',
+      });
+    }
+  });
+
+  const totalExpectedIncome =
+    setup.estimatedSalary +
+    setup.extraIncomes.reduce((sum, item) => sum + item.amount, 0);
+
+  const starterBudgets: Budget[] = [...base.budgets];
+  if (totalExpectedIncome > 0 && starterBudgets.length === 0) {
+    const budgetTemplates: Array<{ categoryId: string; ratio: number }> = [
+      { categoryId: 'cat-exp-food', ratio: 0.25 },
+      { categoryId: 'cat-exp-housing', ratio: 0.25 },
+      { categoryId: 'cat-exp-transport', ratio: 0.1 },
+      { categoryId: 'cat-exp-shopping', ratio: 0.15 },
+    ];
+    budgetTemplates.forEach((tpl, idx) => {
+      const limit = Math.max(
+        200000,
+        Math.round((totalExpectedIncome * tpl.ratio) / 50000) * 50000,
+      );
+      starterBudgets.push({
+        id: `bud-init-${Date.now()}-${idx}`,
+        categoryId: tpl.categoryId,
+        month: currentMonth,
+        limitAmount: limit,
+        alertThreshold: 80,
+      });
+    });
+  }
+
+  return {
+    ...base,
+    transactions: starterTransactions,
+    budgets: starterBudgets,
   };
 }
 

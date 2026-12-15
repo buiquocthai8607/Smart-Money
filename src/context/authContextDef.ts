@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { PublicUser } from '../types';
+import type { ExtraIncomeItem, PublicUser } from '../types';
 
 export interface RegisterInput {
   fullName: string;
@@ -11,6 +11,15 @@ export interface RegisterInput {
 export interface LoginInput {
   email: string;
   password: string;
+}
+
+export interface OnboardingPayload {
+  fullName: string;
+  age: number;
+  occupation: string;
+  estimatedSalary: number;
+  salaryReceivedThisMonth: boolean;
+  extraIncomes: ExtraIncomeItem[];
 }
 
 export interface AuthActionResult {
@@ -25,7 +34,13 @@ export interface AuthContextValue {
   login: (input: LoginInput) => Promise<AuthActionResult>;
   loginAsDemo: () => Promise<void>;
   logout: () => void;
-  updateProfile: (fullName: string) => AuthActionResult;
+  completeOnboarding: (payload: OnboardingPayload) => AuthActionResult;
+  markSalaryReceived: () => void;
+  updateProfile: (
+    fullName: string,
+    age?: number,
+    occupation?: string,
+  ) => AuthActionResult;
   changePassword: (
     currentPassword: string,
     newPassword: string,

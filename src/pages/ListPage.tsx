@@ -4,6 +4,7 @@ import { MonthlyCoachCard } from '../components/MonthlyCoachCard';
 import { Pagination } from '../components/Pagination';
 import { SpendingCharts } from '../components/SpendingCharts';
 import { TransactionCard } from '../components/TransactionCard';
+import { useAuth } from '../context/authContextDef';
 import { useFinance } from '../context/financeContextDef';
 import {
   buildExpenseBreakdown,
@@ -22,12 +23,14 @@ import { debounce } from '../utils';
 
 interface ListPageProps {
   onOpenNewTransaction: (initialDate?: string) => void;
+  onNotify: (message: string) => void;
 }
 
 type SortOption = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc';
 
-export function ListPage({ onOpenNewTransaction }: ListPageProps) {
-  const { state } = useFinance();
+export function ListPage({ onOpenNewTransaction, onNotify }: ListPageProps) {
+  const { currentUser, markSalaryReceived } = useAuth();
+  const { state, addTransaction } = useFinance();
 
   const availableMonths = useMemo(() => {
     const months = new Set<string>();
@@ -197,7 +200,40 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    onNotify(`Đã xuất báo cáo CSV (${filteredTransactions.length} giao dịch).`);
   };
+
+  const handleConfirmReceiveSalary = (): void => {
+    const salary = currentUser?.estimatedSalary ?? 0;
+    if (salary <= 0) {
+      return;
+    }
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const monthNumber = Number(todayIso.slice(5, 7));
+    const bankWalletId =
+      state.wallets.find((w) => w.type === 'bank')?.id ??
+      state.wallets[0]?.id ??
+      '';
+
+    addTransaction({
+      title: `Lương chính tháng ${monthNumber}`,
+      type: 'income',
+      amount: salary,
+      date: todayIso,
+      categoryId: 'cat-inc-salary',
+      walletId: bankWalletId,
+      tag: 'work',
+      note: 'Xác nhận đã nhận lương tháng từ Dashboard',
+      isRecurring: true,
+    });
+    markSalaryReceived();
+    onNotify(`Đã ghi nhận lương tháng này (+${formatMoney(salary, false)}).`);
+  };
+
+  const showPendingSalaryCard =
+    Boolean(currentUser) &&
+    currentUser?.salaryReceivedThisMonth === false &&
+    (currentUser?.estimatedSalary ?? 0) > 0;
 
   return (
     <div className="space-y-6">
@@ -205,15 +241,15 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Dashboard thu chi cá nhân
+              Tổng quan tháng
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Theo dõi số dư, lịch chi tiêu theo ngày, nhận xét thông minh và biểu đồ thống kê
+            <p className="mt-0.5 text-sm text-slate-600">
+              Nắm bắt nhanh số dư, thu chi theo ngày và sức khỏe tài chính cá nhân
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="overview-month" className="text-xs font-semibold text-slate-700">
-              Kỳ thống kê:
+              Kỳ xem:
             </label>
             <select
               id="overview-month"
@@ -241,28 +277,52 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
           </div>
         </div>
 
+        {showPendingSalaryCard && (
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-bold text-amber-950">
+                Lương dự kiến tháng này:{' '}
+                <span className="tabular-nums">
+                  {formatMoney(currentUser?.estimatedSalary ?? 0, state.hideBalances)}
+                </span>{' '}
+                (Chưa nhận)
+              </p>
+              <p className="text-xs text-amber-900">
+                Khi nhận được lương, bấm nút bên cạnh để hệ thống tự động cộng vào số dư ví.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleConfirmReceiveSalary}
+              className="shrink-0 rounded-xl bg-brand-700 px-4 py-2 text-xs font-bold text-white hover:bg-brand-800"
+            >
+              ✓ Đã nhận lương tháng này
+            </button>
+          </div>
+        )}
+
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-brand-200 bg-brand-700 p-5 text-white shadow-sm">
+          <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
             <p className="text-xs font-medium text-brand-100">Tổng số dư hiện tại</p>
             <p className="mt-2 text-2xl font-extrabold tabular-nums">
               {formatMoney(totalBalance, state.hideBalances)}
             </p>
             <p className="mt-2 text-xs text-brand-100">
-              Trên {state.wallets.filter((w) => !w.isHidden).length} ví đang hoạt động
+              {state.wallets.filter((w) => !w.isHidden).length} ví đang hoạt động
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <p className="text-xs font-medium text-slate-600">Tổng thu nhập</p>
             <p className="mt-2 text-2xl font-extrabold text-brand-700 tabular-nums">
               +{formatMoney(periodTotals.income, state.hideBalances)}
             </p>
             <p className="mt-2 text-xs text-slate-600">
-              {summaryMonth ? formatMonthLabel(summaryMonth) : 'Toàn bộ dữ liệu'}
+              {summaryMonth ? formatMonthLabel(summaryMonth) : 'Toàn bộ lịch sử'}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <p className="text-xs font-medium text-slate-600">Tổng chi tiêu</p>
             <p className="mt-2 text-2xl font-extrabold text-rose-700 tabular-nums">
               -{formatMoney(periodTotals.expense, state.hideBalances)}
@@ -272,7 +332,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <p className="text-xs font-medium text-slate-600">Dòng tiền ròng</p>
             <p
               className={`mt-2 text-2xl font-extrabold tabular-nums ${
@@ -309,7 +369,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
       />
 
       <section aria-label="Danh sách giao dịch thu chi" className="space-y-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
@@ -322,7 +382,7 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
             <button
               type="button"
               onClick={resetFilters}
-              className="min-h-[36px] self-start rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-600 sm:self-auto"
+              className="min-h-[36px] self-start rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:self-auto"
             >
               Đặt lại bộ lọc
             </button>
@@ -430,10 +490,10 @@ export function ListPage({ onOpenNewTransaction }: ListPageProps) {
         {paginatedTransactions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <p className="text-base font-bold text-slate-800">
-              Không tìm thấy giao dịch phù hợp
+              Chưa có giao dịch phù hợp
             </p>
             <p className="mt-1 text-sm text-slate-600">
-              Thử thay đổi bộ lọc hoặc bấm nút bên dưới để thêm giao dịch mới.
+              Thử đặt lại bộ lọc hoặc bấm nút bên dưới để thêm giao dịch mới.
             </p>
             <div className="mt-4 flex justify-center gap-3">
               <button

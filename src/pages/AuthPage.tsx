@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import logoUrl from '../assets/smart-money-logo.svg';
+import logoUrl from '../assets/smart-money-logo.jpg';
 import { DEMO_EMAIL, DEMO_PASSWORD_DEFAULT } from '../authHelpers';
 import { useAuth } from '../context/authContextDef';
 import { validateEmail } from '../utils';
@@ -105,7 +105,7 @@ export function AuthPage() {
               <img
                 src={logoUrl}
                 alt="Logo SMART MONEY - Quản lý thu chi cá nhân"
-                className="h-11 w-11 rounded-xl border border-white/25 bg-white/10"
+                className="h-12 w-12 rounded-2xl border border-white/30 bg-white object-cover shadow-sm"
               />
               <div>
                 <h1 className="text-xl font-extrabold tracking-tight">
